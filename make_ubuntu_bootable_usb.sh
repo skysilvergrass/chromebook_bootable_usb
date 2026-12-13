@@ -4,6 +4,8 @@
 # Run as root in the Chrome OS shell.
 
 USB=$1
+printf 'g\nw\n' | fdisk $USB
+apt install -y cgpt
 cgpt create $USB
 partx -a $USB
 cgpt add -i 1 -t kernel -b 8192 -s 65536 -l Kernel -S 1 -T 5 -P 10 $USB
@@ -12,10 +14,11 @@ partx -a $USB
 
 sleep 5
 umount ${USB}2
-mkfs.ext4 ${USB}2
+/sbin/mkfs.ext4 ${USB}2
 sleep 2
 
 cd /tmp
+rm vmlinux.kpart
 wget https://github.com/skysilvergrass/chromebook-hp-11a-vmlinux-kpart/raw/refs/heads/master/v7.3/vmlinux.kpart
 dd if=./vmlinux.kpart of=${USB}1 bs=1M
 
@@ -31,4 +34,4 @@ mount --bind /sys sys
 cp /etc/resolv.conf etc
 
 sync
-echo "done."
+chroot .
